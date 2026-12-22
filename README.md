@@ -17,8 +17,8 @@ Terminal-based scanner & exploitation framework untuk authorized pentest, lab lo
 ## Install
 
 ```bash
-git clone <repo> rcea
-cd rcea
+git clone https://github.com/zyxzxploit/RCEA.git
+cd RCEA
 pip install -r requirements.txt
 ```
 
