@@ -1,11 +1,25 @@
-.venv/
+# Python
 __pycache__/
 *.pyc
+.venv/
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+
+# Runtime / sensitif
 *.log
 *.db
-out.json
-out.csv
-out.md
-proxies.txt
 .env
 .env.*
+proxies.txt
+
+# Hasil scan
+out.*
+reports/
+*.report.json
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
