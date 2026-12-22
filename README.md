@@ -21,7 +21,8 @@ Terminal-based scanner & exploitation framework untuk authorized pentest, lab lo
 
 ## ✨ Features
 
-- **9 plugin** — command injection (GET/POST/JSON/header), eval injection (Python/PHP/Node/Ruby/Java), SSTI (Jinja2/Twig/Freemarker/SpEL/Velocity), LFI → log poisoning, SQLi → RCE (MySQL/MSSQL/Postgres), deserialization (Python/Java/PHP), SSRF (internal/metadata/gopher/dict), XXE (file read/OOB), XSS (reflected).
+- **9 plugin** — command injection (GET/POST/PUT/PATCH/DELETE/JSON/header), eval injection (Python/PHP/Node/Ruby/Java), SSTI (Jinja2/Twig/Freemarker/SpEL/Velocity), LFI → log poisoning, SQLi → RCE (MySQL/MSSQL/Postgres), deserialization (Python/Java/PHP), SSRF (internal/metadata/gopher/dict), XXE (file read/OOB), XSS (reflected).
+- **Flexible request** — `--method`, `--extra-field`, `--json-body`, `--content-type` buat DVWA / API JSON / form PHP klasik.
 - **WAF-aware** — deteksi Cloudflare/WAF block, adaptive rate limiting, exponential backoff, UA rotation, proxy rotation.
 - **Multi-vector shell** — `upload`, `download`, `revshell`, `persistence`, `harvest`, `pivot`.
 - **Reporting** — JSON, CSV, Markdown.
@@ -108,13 +109,30 @@ python rcea.py -u https://target.com \
   --user-agent 'Mozilla/5.0 ...' \
   --proxy-file proxies.txt \
   --evasion stealth
+
+# DVWA command injection (POST form + Submit=Submit)
+python rcea.py -u http://dvwa.local/vulnerabilities/exec/ \
+  --plugin cmdinj --method POST --param ip \
+  --extra-field Submit=Submit -v
+
+# API JSON command injection
+python rcea.py -u http://api.local/api/exec \
+  --plugin cmdinj --method POST --param cmd \
+  --json-body '{"host":"x","cmd":"y"}' -v
+
+# Manual cf_clearance + proxy rotasi
+python rcea.py -u https://target.com \
+  --cookie cf_clearance=xxx \
+  --user-agent 'Mozilla/5.0 ...' \
+  --proxy-file proxies.txt \
+  --evasion stealth
 ```
 
 ## 🔌 Plugins
 
 | Name   | Vector        | Description                                |
 |--------|---------------|--------------------------------------------|
-| cmdinj | cmd_injection | GET/POST/JSON/header command injection     |
+| cmdinj | cmd_injection | GET/POST/PUT/PATCH/DELETE/JSON/header command injection |
 | eval   | eval          | Python/PHP/Node/Ruby/Java eval injection   |
 | ssti   | ssti          | Jinja2/Twig/Freemarker/SpEL/Velocity       |
 | lfi    | lfi           | Path traversal → log poisoning RCE         |
@@ -152,6 +170,8 @@ Detail lengkap ada di [docs/SHELL_COMMANDS.md](docs/SHELL_COMMANDS.md).
 | `--no-adaptive`             | Disable adaptive rate limit                 |
 | `--cookie cf_clearance=xxx` | Manual CF clearance cookie                  |
 | `--user-agent <UA>`         | Override User-Agent                         |
+| `--method POST`             | POST form — sering lolos GET-based WAF rule |
+| `--extra-field Submit=Submit` | Field wajib form PHP klasik               |
 
 Block detection: 429, 503 Cloudflare, 403 WAF, 200 challenge page (`Just a moment`, `cf-chl-`, `__cf_chl_`).
 
@@ -206,6 +226,7 @@ rcea/
 - Cloudflare Turnstile / JS challenge butuh browser (Playwright) — belum ada
 - `--ewf` wordlist di mode `-u` belum kepakai (cuma di `--int`)
 - `db/` path relatif ke CWD, bukan ke lokasi script
+- CSRF token extraction belum ada — kalau form butuh `user_token`, pakai `--extra-field user_token=xxx` manual
 
 ## ❓ FAQ
 
@@ -236,6 +257,20 @@ Via WSL. Native Windows belum dites.
 `~/.local/bin` belum di PATH. Tambah `export PATH="$HOME/.local/bin:$PATH"` di `.bashrc`.
 
 </details>
+<details>
+<summary><b>Gimana scan DVWA yang butuh POST + Submit=Submit?</b></summary>
+
+Pakai `--method POST`, `--param ip`, `--extra-field Submit=Submit`:
+
+```bash
+python rcea.py -u http://dvwa.local/vulnerabilities/exec/ \
+  --plugin cmdinj --method POST --param ip \
+  --extra-field Submit=Submit -v
+```
+Kalau form butuh CSRF token, tambah --extra-field user_token=xxx (extract manual dari halaman form).
+
+</details>
+```
 
 ## 🗺️ Roadmap
 
@@ -252,6 +287,7 @@ Via WSL. Native Windows belum dites.
 <summary><b>v2.0.0</b></summary>
 
 - 9 plugin (cmdinj, eval, ssti, lfi, sqli, deser, ssrf, xxe, xss)
+- Flexible request: `--method`, `--extra-field`, `--json-body`, `--content-type`
 - WAF-aware (is_blocked, adaptive rate, backoff, UA/proxy rotation)
 - Multi-vector shell (upload/download/revshell/persistence/harvest/pivot)
 - Reporting JSON/CSV/MD
