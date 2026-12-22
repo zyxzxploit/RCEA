@@ -1,11 +1,25 @@
+<div align="center">
+
 # RCEA — Remote Code Execution Anything
 
 **Wolfmask Security Team (WST)**
+
 Terminal-based scanner & exploitation framework untuk authorized pentest, lab lokal, CTF, dan edukasi.
+
+<br>
+
+![Status](https://img.shields.io/badge/status-active-brightgreen)
+![Version](https://img.shields.io/badge/version-2.0.0-blue)
+![License](https://img.shields.io/badge/license-MIT-green)
+![Authorized](https://img.shields.io/badge/use-authorized%20pentest%20only-red)
+
+</div>
 
 > ⚠️ **Disclaimer** — Penggunaan terhadap sistem tanpa izin tertulis adalah ilegal. Penulis tidak bertanggung jawab atas penyalahgunaan.
 
-## Features
+---
+
+## ✨ Features
 
 - **9 plugin** — command injection (GET/POST/JSON/header), eval injection (Python/PHP/Node/Ruby/Java), SSTI (Jinja2/Twig/Freemarker/SpEL/Velocity), LFI → log poisoning, SQLi → RCE (MySQL/MSSQL/Postgres), deserialization (Python/Java/PHP), SSRF (internal/metadata/gopher/dict), XXE (file read/OOB), XSS (reflected).
 - **WAF-aware** — deteksi Cloudflare/WAF block, adaptive rate limiting, exponential backoff, UA rotation, proxy rotation.
@@ -14,15 +28,59 @@ Terminal-based scanner & exploitation framework untuk authorized pentest, lab lo
 - **Resume** — SQLite state DB (`--db`, `--resume`).
 - **Interactive mode** — `--int` buat input URL manual.
 
-## Install
+## 📋 Requirements
+
+- Python 3.9+
+- pip
+- Termux / Linux / macOS (Windows via WSL)
+
+## 🚀 Install
+
+### Manual
 
 ```bash
 git clone https://github.com/zyxzxploit/RCEA.git
 cd RCEA
 pip install -r requirements.txt
+python rcea.py -h
 ```
 
-## Usage
+### Install Ke System
+
+```bash
+chmod +x install.sh
+./install.sh
+```
+
+Installer akan:
+
+- Detect Termux / Linux / macOS
+- `pip install -r requirements.txt` (fallback ke `.venv` kalau gagal)
+- `chmod +x rcea.py` + copy ke `$PREFIX/bin` / `/usr/local/bin` / `~/.local/bin`
+- Verify `rcea --version`
+
+Setelah install:
+
+```bash
+rcea -h
+rcea --list-plugins
+```
+
+### One Liner Installer
+
+```bash
+curl -sfSL https://raw.githubusercontent.com/zyxzxploit/RCEA/master/install.sh | bash
+```
+
+> 💡 Mau lihat dulu isi script sebelum dijalankan? Pakai dua langkah:
+>
+> ```bash
+> curl -sfSL https://raw.githubusercontent.com/zyxzxploit/RCEA/master/install.sh -o install.sh
+> less install.sh
+> bash install.sh
+> ```
+
+## 🛠️ Usage
 
 ```bash
 # Help lengkap
@@ -52,36 +110,50 @@ python rcea.py -u https://target.com \
   --evasion stealth
 ```
 
-## Plugins
+## 🔌 Plugins
 
-| Name    | Vector         | Description                                     |
-|---------|-----------------|-------------------------------------------------|
-| cmdinj  | cmd_injection   | GET/POST/JSON/header command injection          |
-| eval    | eval            | Python/PHP/Node/Ruby/Java eval injection         |
-| ssti    | ssti            | Jinja2/Twig/Freemarker/SpEL/Velocity             |
-| lfi     | lfi             | Path traversal → log poisoning RCE               |
-| sqli    | sqli            | MySQL/MSSQL/Postgres → RCE                       |
-| deser   | deser           | Python pickle / Java / PHP deserialization       |
-| ssrf    | ssrf            | Internal probe, metadata, gopher/dict            |
-| xxe     | xxe             | XML external entity file read / OOB              |
-| xss     | xss             | Reflected XSS detection (raw reflection)         |
+| Name   | Vector        | Description                                |
+|--------|---------------|--------------------------------------------|
+| cmdinj | cmd_injection | GET/POST/JSON/header command injection     |
+| eval   | eval          | Python/PHP/Node/Ruby/Java eval injection   |
+| ssti   | ssti          | Jinja2/Twig/Freemarker/SpEL/Velocity       |
+| lfi    | lfi           | Path traversal → log poisoning RCE         |
+| sqli   | sqli          | MySQL/MSSQL/Postgres → RCE                 |
+| deser  | deser         | Python pickle / Java / PHP deserialization |
+| ssrf   | ssrf          | Internal probe, metadata, gopher/dict      |
+| xxe    | xxe           | XML external entity file read / OOB        |
+| xss    | xss           | Reflected XSS detection (raw reflection)   |
 
-## Shell Commands
+## 🐚 Shell Commands
 
 Setelah finding ketemu dan masuk `RCEA-Shell#`:
 
-| Command                      | Description                      |
-|-------------------------------|-----------------------------------|
-| `exit` / `quit`               | Keluar shell                      |
-| `recheck`                     | Cek target masih hidup            |
-| `upload <local> <remote>`     | Upload file via base64            |
-| `download <remote> <local>`   | Download file via base64          |
-| `revshell <host> <port>`      | Kirim reverse shell one-liner     |
-| `persistence`                 | Cron / bashrc / systemd           |
-| `harvest`                     | Env, bash_history, passwd, ssh    |
-| `pivot <port>`                | SSH -R / socat tunnel             |
+| Command                     | Description                    |
+|-----------------------------|--------------------------------|
+| `exit` / `quit`             | Keluar shell                   |
+| `recheck`                   | Cek target masih hidup         |
+| `upload <local> <remote>`   | Upload file via base64         |
+| `download <remote> <local>` | Download file via base64       |
+| `revshell <host> <port>`    | Kirim reverse shell one-liner  |
+| `persistence`               | Cron / bashrc / systemd        |
+| `harvest`                   | Env, bash_history, passwd, ssh |
+| `pivot <port>`              | SSH -R / socat tunnel          |
 
-## Exit Codes
+## 🛡️ WAF / Cloudflare
+
+| Flag                        | Description                                 |
+|-----------------------------|---------------------------------------------|
+| `--evasion stealth`         | UA rotation + request jitter                |
+| `--max-retries <N>`         | Retry attempts on WAF block (default: 4)    |
+| `--max-backoff <SEC>`       | Max backoff seconds (default: 60)           |
+| `--proxy-file <FILE>`       | Rotate proxy per request                    |
+| `--no-adaptive`             | Disable adaptive rate limit                 |
+| `--cookie cf_clearance=xxx` | Manual CF clearance cookie                  |
+| `--user-agent <UA>`         | Override User-Agent                         |
+
+Block detection: 429, 503 Cloudflare, 403 WAF, 200 challenge page (`Just a moment`, `cf-chl-`, `__cf_chl_`).
+
+## 🚦 Exit Codes
 
 | Code | Meaning          |
 |------|------------------|
@@ -91,11 +163,29 @@ Setelah finding ketemu dan masuk `RCEA-Shell#`:
 | 3    | No vuln          |
 | 130  | SIGINT (Ctrl+C)  |
 
-## Struktur
+<details>
+<summary><b>📺 Example Output</b></summary>
+
+```
+[+] Target alive: http://127.0.0.1:5000 (HTTP 200)
+                       Findings
+┏━━━┳━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━┓
+┃ # ┃ Endpoint         ┃ Vector       ┃ Param  ┃ Severity ┃
+┡━━━╇━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━┩
+│ 1 │ http://127.0.0.… │ cmd_ping_get │ host   │ high     │
+└───┴──────────────────┴──────────────┴────────┴──────────┘
+RCEA-Shell# pwd
+/data/data/com.termux/files/home
+```
+
+</details>
+
+## 📁 Struktur
 
 ```
 rcea/
 ├── rcea.py              # main script
+├── install.sh           # auto installer
 ├── requirements.txt     # dependencies
 ├── README.md
 ├── LICENSE
@@ -104,14 +194,81 @@ rcea/
     └── params.txt          # wordlist parameter
 ```
 
-## Legal
+## ⚠️ Known Limitations
 
-Tool ini dibuat untuk:
+- Stored XSS & DOM XSS belum diimplementasi (butuh headless browser)
+- OOB listener belum built-in — pakai `--oob-host` (interact.sh / Burp Collaborator)
+- XXE blind butuh DTD server eksternal
+- Cloudflare Turnstile / JS challenge butuh browser (Playwright) — belum ada
+- `--ewf` wordlist di mode `-u` belum kepakai (cuma di `--int`)
+- `db/` path relatif ke CWD, bukan ke lokasi script
 
-- Authorized penetration testing
-- Lab lokal (VulnLab, DVWA, dll)
-- CTF
-- Edukasi keamanan
+## ❓ FAQ
 
-Penggunaan terhadap sistem tanpa izin tertulis = ilegal. Penulis tidak bertanggung jawab atas penyalahgunaan.
+<details>
+<summary><b>Kenapa target di belakang Cloudflare balik "Target not alive"?</b></summary>
+
+`is_alive()` cek redirect. Kalau target redirect ke `/login` + CF challenge, coba `--evasion stealth` + `--cookie cf_clearance=...`. Kalau masih block, itu CF bot fight — perlu `curl_cffi` / Playwright.
+
+</details>
+
+<details>
+<summary><b>`--ewf` nggak jalan di mode `-u`?</b></summary>
+
+Betul, wordlist cuma dipakai di `--int` (prompt). Di `-u`, plugin pakai `ENDPOINTS` hardcoded.
+
+</details>
+
+<details>
+<summary><b>Bisa jalan di Windows?</b></summary>
+
+Via WSL. Native Windows belum dites.
+
+</details>
+
+<details>
+<summary><b>Kenapa `rcea` nggak ketemu setelah install?</b></summary>
+
+`~/.local/bin` belum di PATH. Tambah `export PATH="$HOME/.local/bin:$PATH"` di `.bashrc`.
+
+</details>
+
+## 🗺️ Roadmap
+
+- [ ] Stored XSS
+- [ ] DOM XSS (Playwright)
+- [ ] OOB listener built-in
+- [ ] curl_cffi / cloudscraper integration
+- [ ] Unit test + VulnLab fixture
+- [ ] Docker image
+
+## 📝 Changelog
+
+<details open>
+<summary><b>v2.0.0</b></summary>
+
+- 9 plugin (cmdinj, eval, ssti, lfi, sqli, deser, ssrf, xxe, xss)
+- WAF-aware (is_blocked, adaptive rate, backoff, UA/proxy rotation)
+- Multi-vector shell (upload/download/revshell/persistence/harvest/pivot)
+- Reporting JSON/CSV/MD
+- Resume SQLite
+- Interactive mode `--int`
+- `install.sh` auto installer
+
+</details>
+
+## 🤝 Contributing
+
+PR welcome untuk:
+
+- Plugin baru (XSS stored, DOM XSS, SSRF blind, dll)
+- WAF bypass (curl_cffi, cloudscraper, Playwright)
+- Bug fix
+- Dokumentasi
+
+Fork → branch → PR. Pastikan test di lab lokal sebelum submit.
+
+## 📄 License
+
+MIT — see [LICENSE](LICENSE) for details.
 

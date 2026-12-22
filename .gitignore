@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+*.log
+*.db
+out.json
+out.csv
+out.md
+proxies.txt
+.env
+.env.*
