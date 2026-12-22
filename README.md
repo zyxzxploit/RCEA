@@ -9,7 +9,7 @@ Terminal-based scanner & exploitation framework untuk authorized pentest, lab lo
 <br>
 
 ![Status](https://img.shields.io/badge/status-active-brightgreen)
-![Version](https://img.shields.io/badge/version-2.0.0-blue)
+![Version](https://img.shields.io/badge/version-2.1.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Authorized](https://img.shields.io/badge/use-authorized%20pentest%20only-red)
 
@@ -284,7 +284,7 @@ Kalau form butuh CSRF token, tambah --extra-field user_token=xxx (extract manual
 ## 📝 Changelog
 
 <details open>
-<summary><b>v2.0.0</b></summary>
+<summary><b>v2.1.0</b></summary>
 
 - 9 plugin (cmdinj, eval, ssti, lfi, sqli, deser, ssrf, xxe, xss)
 - Flexible request: `--method`, `--extra-field`, `--json-body`, `--content-type`
