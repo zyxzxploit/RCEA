@@ -4,30 +4,33 @@
 
 **Wolfmask Security Team (WST)**
 
-Terminal-based scanner & exploitation framework untuk authorized pentest, lab lokal, CTF, dan edukasi.
+**Language:** English | [Bahasa Indonesia](README-id.md)
+
+Terminal-based scanner & exploitation framework for authorized pentest, local labs, CTF, and education.
 
 <br>
 
 ![Status](https://img.shields.io/badge/status-active-brightgreen)
-![Version](https://img.shields.io/badge/version-2.1.0-blue)
+![Version](https://img.shields.io/badge/version-2.0.0-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Authorized](https://img.shields.io/badge/use-authorized%20pentest%20only-red)
 
 </div>
 
-> ⚠️ **Disclaimer** — Penggunaan terhadap sistem tanpa izin tertulis adalah ilegal. Penulis tidak bertanggung jawab atas penyalahgunaan.
+> ⚠️ **Disclaimer** — Using this against systems without written permission is illegal. The author is not responsible for misuse.
 
 ---
 
 ## ✨ Features
 
-- **9 plugin** — command injection (GET/POST/PUT/PATCH/DELETE/JSON/header), eval injection (Python/PHP/Node/Ruby/Java), SSTI (Jinja2/Twig/Freemarker/SpEL/Velocity), LFI → log poisoning, SQLi → RCE (MySQL/MSSQL/Postgres), deserialization (Python/Java/PHP), SSRF (internal/metadata/gopher/dict), XXE (file read/OOB), XSS (reflected).
-- **Flexible request** — `--method`, `--extra-field`, `--json-body`, `--content-type` buat DVWA / API JSON / form PHP klasik.
-- **WAF-aware** — deteksi Cloudflare/WAF block, adaptive rate limiting, exponential backoff, UA rotation, proxy rotation.
+- **9 plugins** — command injection (GET/POST/PUT/PATCH/DELETE/JSON/header), eval injection (Python/PHP/Node/Ruby/Java), SSTI (Jinja2/Twig/Freemarker/SpEL/Velocity), LFI → log poisoning, SQLi → RCE (MySQL/MSSQL/Postgres), deserialization (Python/Java/PHP), SSRF (internal/metadata/gopher/dict), XXE (file read/OOB), XSS (reflected).
+- **Flexible request** — `--method`, `--extra-field`, `--json-body`, and `--content-type` for DVWA / JSON APIs / classic PHP forms; applied consistently across plugins (deser/XXE default to POST unless `--method` is explicitly set).
+- **WAF-aware** — Cloudflare/WAF block detection, adaptive rate limiting (requests are actually throttled), exponential backoff, UA rotation, proxy rotation (proxy file is used from the first request).
 - **Multi-vector shell** — `upload`, `download`, `revshell`, `persistence`, `harvest`, `pivot`.
-- **Reporting** — JSON, CSV, Markdown.
-- **Resume** — SQLite state DB (`--db`, `--resume`).
-- **Interactive mode** — `--int` buat input URL manual.
+- **Reporting** — JSON (sensitive config values are redacted), CSV, Markdown.
+- **Resume** — SQLite state DB (`--db`, `--resume`) stores target/endpoint queue entries and findings.
+- **Wordlist & endpoints** — `--ewf` for endpoint wordlists (all modes), `--endpoint` to scan one exact URL across all plugins.
+- **Interactive mode** — `--int` for manual URL input.
 
 ## 📋 Requirements
 
@@ -46,34 +49,34 @@ pip install -r requirements.txt
 python rcea.py -h
 ```
 
-### Install Ke System
+### Install To System
 
 ```bash
 chmod +x install.sh
 ./install.sh
 ```
 
-Installer akan:
+The installer will:
 
 - Detect Termux / Linux / macOS
-- `pip install -r requirements.txt` (fallback ke `.venv` kalau gagal)
-- `chmod +x rcea.py` + copy ke `$PREFIX/bin` / `/usr/local/bin` / `~/.local/bin`
+- Run `pip install -r requirements.txt` (falls back to `.venv` on failure)
+- `chmod +x rcea.py` and copy it to `$PREFIX/bin` / `/usr/local/bin` / `~/.local/bin`
 - Verify `rcea --version`
 
-Setelah install:
+After installation:
 
 ```bash
 rcea -h
 rcea --list-plugins
 ```
 
-### One Liner Installer
+### One-Liner Installer
 
 ```bash
 curl -sfSL https://raw.githubusercontent.com/zyxzxploit/RCEA/master/install.sh | bash
 ```
 
-> 💡 Mau lihat dulu isi script sebelum dijalankan? Pakai dua langkah:
+> 💡 Want to inspect the script first? Use two steps:
 >
 > ```bash
 > curl -sfSL https://raw.githubusercontent.com/zyxzxploit/RCEA/master/install.sh -o install.sh
@@ -84,26 +87,39 @@ curl -sfSL https://raw.githubusercontent.com/zyxzxploit/RCEA/master/install.sh |
 ## 🛠️ Usage
 
 ```bash
-# Help lengkap
+# Show full help / list plugins
 python rcea.py -h
 python rcea.py --list-plugins
 
-# Scan single target, semua plugin
+# Scan a single target with all plugins
 python rcea.py -u http://127.0.0.1:5000
 
-# Paksa plugin eval aja
+# Force only the eval plugin
 python rcea.py -u http://127.0.0.1:5000 --plugin eval -v
 
-# Mode interaktif
+# Only selected plugins (comma-separated, works in every mode)
+python rcea.py -u http://127.0.0.1:5000 --plugins cmdinj,xss -v
+
+# Scan one specific endpoint (works for all plugins)
+python rcea.py -u http://127.0.0.1:5000 --endpoint /ping --param host
+
+# Use an endpoint wordlist
+python rcea.py -u http://127.0.0.1:5000 --ewf db/endpoints.ewf.txt
+
+# Interactive mode
 python rcea.py --int
 
-# Multi-target dari file + JSON report
+# Multi-target from file + JSON report
 python rcea.py -l targets.txt --output-json out.json
+
+# Scan with a state DB, then resume unfinished work
+python rcea.py -l targets.txt --db state.db
+python rcea.py --resume --db state.db
 
 # Bypass WAF / Cloudflare
 python rcea.py -u https://target.com --evasion stealth --max-retries 6
 
-# Manual cf_clearance + proxy rotasi
+# Manual cf_clearance + proxy rotation
 python rcea.py -u https://target.com \
   --cookie cf_clearance=xxx \
   --user-agent 'Mozilla/5.0 ...' \
@@ -119,13 +135,6 @@ python rcea.py -u http://dvwa.local/vulnerabilities/exec/ \
 python rcea.py -u http://api.local/api/exec \
   --plugin cmdinj --method POST --param cmd \
   --json-body '{"host":"x","cmd":"y"}' -v
-
-# Manual cf_clearance + proxy rotasi
-python rcea.py -u https://target.com \
-  --cookie cf_clearance=xxx \
-  --user-agent 'Mozilla/5.0 ...' \
-  --proxy-file proxies.txt \
-  --evasion stealth
 ```
 
 ## 🔌 Plugins
@@ -144,20 +153,20 @@ python rcea.py -u https://target.com \
 
 ## 🐚 Shell Commands
 
-Setelah finding ketemu dan masuk `RCEA-Shell#`:
+After a finding is confirmed and `RCEA-Shell#` opens:
 
 | Command                     | Description                    |
 |-----------------------------|--------------------------------|
-| `exit` / `quit`             | Keluar shell                   |
-| `recheck`                   | Cek target masih hidup         |
-| `upload <local> <remote>`   | Upload file via base64         |
-| `download <remote> <local>` | Download file via base64       |
-| `revshell <host> <port>`    | Kirim reverse shell one-liner  |
+| `exit` / `quit`             | Leave the shell                |
+| `recheck`                   | Check whether the target is still alive |
+| `upload <local> <remote>`   | Upload a file via base64       |
+| `download <remote> <local>` | Download a file via base64     |
+| `revshell <host> <port>`    | Send a reverse shell one-liner |
 | `persistence`               | Cron / bashrc / systemd        |
 | `harvest`                   | Env, bash_history, passwd, ssh |
 | `pivot <port>`              | SSH -R / socat tunnel          |
 
-Detail lengkap ada di [docs/SHELL_COMMANDS.md](docs/SHELL_COMMANDS.md).
+Full details (in Indonesian): [docs/SHELL_COMMANDS.md](docs/SHELL_COMMANDS.md).
 
 ## 🛡️ WAF / Cloudflare
 
@@ -166,23 +175,23 @@ Detail lengkap ada di [docs/SHELL_COMMANDS.md](docs/SHELL_COMMANDS.md).
 | `--evasion stealth`         | UA rotation + request jitter                |
 | `--max-retries <N>`         | Retry attempts on WAF block (default: 4)    |
 | `--max-backoff <SEC>`       | Max backoff seconds (default: 60)           |
-| `--proxy-file <FILE>`       | Rotate proxy per request                    |
-| `--no-adaptive`             | Disable adaptive rate limit                 |
+| `--proxy-file <FILE>`       | Rotate proxies per request (used from first request) |
+| `--no-adaptive`             | Disable adaptive rate limiting              |
 | `--cookie cf_clearance=xxx` | Manual CF clearance cookie                  |
 | `--user-agent <UA>`         | Override User-Agent                         |
-| `--method POST`             | POST form — sering lolos GET-based WAF rule |
-| `--extra-field Submit=Submit` | Field wajib form PHP klasik               |
+| `--method POST`             | POST form — often bypasses GET-based WAF rules |
+| `--extra-field Submit=Submit` | Required field for classic PHP forms      |
 
-Block detection: 429, 503 Cloudflare, 403 WAF, 200 challenge page (`Just a moment`, `cf-chl-`, `__cf_chl_`).
+Block detection: 429, Cloudflare 503, 403 WAF, 200 challenge pages (`Just a moment`, `cf-chl-`, `__cf_chl_`).
 
 ## 🚦 Exit Codes
 
 | Code | Meaning          |
 |------|------------------|
-| 0    | Vuln found       |
+| 0    | Vulnerability found |
 | 1    | Target not alive |
 | 2    | Argument error   |
-| 3    | No vuln          |
+| 3    | No vulnerability |
 | 130  | SIGINT (Ctrl+C)  |
 
 <details>
@@ -202,17 +211,18 @@ RCEA-Shell# pwd
 
 </details>
 
-## 📁 Struktur
+## 📁 Structure
 
 ```
 rcea/
 ├── LICENSE
 ├── README.md
+├── README-id.md
 ├── db/
-│   ├── endpoints.ewf.txt   # wordlist endpoint
-│   └── params.txt          # wordlist parameter
+│   ├── endpoints.ewf.txt   # sample endpoint wordlist
+│   └── params.txt          # sample parameter wordlist
 ├── docs/
-│   └── SHELL_COMMANDS.md   # referensi shell commands
+│   └── SHELL_COMMANDS.md   # shell command reference (Indonesian)
 ├── install.sh              # auto installer
 ├── rcea.py                 # main script
 └── requirements.txt        # dependencies
@@ -220,73 +230,93 @@ rcea/
 
 ## ⚠️ Known Limitations
 
-- Stored XSS & DOM XSS belum diimplementasi (butuh headless browser)
-- OOB listener belum built-in — pakai `--oob-host` (interact.sh / Burp Collaborator)
-- XXE blind butuh DTD server eksternal
-- Cloudflare Turnstile / JS challenge butuh browser (Playwright) — belum ada
-- `--ewf` wordlist di mode `-u` belum kepakai (cuma di `--int`)
-- `db/` path relatif ke CWD, bukan ke lokasi script
-- CSRF token extraction belum ada — kalau form butuh `user_token`, pakai `--extra-field user_token=xxx` manual
+- Stored XSS & DOM XSS are not implemented yet (needs a headless browser)
+- No built-in OOB listener — use `--oob-host` (interact.sh / Burp Collaborator). For SSRF OOB, automatic findings are only reported when the marker appears in-band in the response; verifying blind callbacks still requires your external listener.
+- Blind XXE needs an external DTD server
+- Cloudflare Turnstile / JS challenge needs a browser (Playwright) — not supported yet
+- `--ewf` reads an endpoint wordlist (one endpoint per line). Sample files in `db/` are not loaded automatically — pass the path manually relative to CWD.
+- `--resume` requires `--db <file>`, processes pending target/endpoint queue entries, and reloads previous findings into the report.
+- MySQL SQLi RCE writes a webshell to `/var/www/html/shell.php` and invokes it via `?c=<cmd>`; the docroot path is still hardcoded.
+- No CSRF token extraction yet — if a form needs `user_token`, pass it manually with `--extra-field user_token=xxx`.
 
 ## ❓ FAQ
 
 <details>
-<summary><b>Kenapa target di belakang Cloudflare balik "Target not alive"?</b></summary>
+<summary><b>Why does a Cloudflare-protected target return "Target not alive"?</b></summary>
 
-`is_alive()` cek redirect. Kalau target redirect ke `/login` + CF challenge, coba `--evasion stealth` + `--cookie cf_clearance=...`. Kalau masih block, itu CF bot fight — perlu `curl_cffi` / Playwright.
-
-</details>
-
-<details>
-<summary><b>`--ewf` nggak jalan di mode `-u`?</b></summary>
-
-Betul, wordlist cuma dipakai di `--int` (prompt). Di `-u`, plugin pakai `ENDPOINTS` hardcoded.
+`is_alive()` checks redirects. If the target redirects to `/login` + a CF challenge, try `--evasion stealth` + `--cookie cf_clearance=...`. If it is still blocked, that is a CF bot fight — you need `curl_cffi` / Playwright.
 
 </details>
 
 <details>
-<summary><b>Bisa jalan di Windows?</b></summary>
+<summary><b>How do I use an endpoint wordlist (`--ewf`)?</b></summary>
 
-Via WSL. Native Windows belum dites.
+The file contains one endpoint per line (blank lines and `#` comments are ignored; a leading `/` is added automatically when missing). It works in every scan mode, including `-u`, `-l`, and `--int`:
+
+```bash
+python rcea.py -u http://127.0.0.1:5000 --ewf db/endpoints.ewf.txt
+```
 
 </details>
 
 <details>
-<summary><b>Kenapa `rcea` nggak ketemu setelah install?</b></summary>
+<summary><b>How do I resume an interrupted scan?</b></summary>
 
-`~/.local/bin` belum di PATH. Tambah `export PATH="$HOME/.local/bin:$PATH"` di `.bashrc`.
+Run the scan with `--db <file>`, then continue with `--resume --db <file>`. Pending target/endpoint queue entries are processed and previous findings are loaded into reports:
+
+```bash
+python rcea.py -l targets.txt --db state.db
+python rcea.py --resume --db state.db --output-json out.json
+```
+
+`--resume` without `--db` exits with an argument error.
 
 </details>
-<details>
-<summary><b>Gimana scan DVWA yang butuh POST + Submit=Submit?</b></summary>
 
-Pakai `--method POST`, `--param ip`, `--extra-field Submit=Submit`:
+<details>
+<summary><b>Can it run on Windows?</b></summary>
+
+Via WSL. Native Windows is not tested yet.
+
+</details>
+
+<details>
+<summary><b>Why can't I find `rcea` after installation?</b></summary>
+
+`~/.local/bin` may not be in your PATH. Add `export PATH="$HOME/.local/bin:$PATH"` to `.bashrc`.
+
+</details>
+
+<details>
+<summary><b>How do I scan DVWA which needs POST + Submit=Submit?</b></summary>
+
+Use `--method POST`, `--param ip`, and `--extra-field Submit=Submit`:
 
 ```bash
 python rcea.py -u http://dvwa.local/vulnerabilities/exec/ \
   --plugin cmdinj --method POST --param ip \
   --extra-field Submit=Submit -v
 ```
-Kalau form butuh CSRF token, tambah --extra-field user_token=xxx (extract manual dari halaman form).
+
+If the form needs a CSRF token, add `--extra-field user_token=xxx` (extract it manually from the form page).
 
 </details>
-```
 
 ## 🗺️ Roadmap
 
 - [ ] Stored XSS
 - [ ] DOM XSS (Playwright)
-- [ ] OOB listener built-in
+- [ ] Built-in OOB listener
 - [ ] curl_cffi / cloudscraper integration
-- [ ] Unit test + VulnLab fixture
+- [ ] Unit tests + VulnLab fixture
 - [ ] Docker image
 
 ## 📝 Changelog
 
 <details open>
-<summary><b>v2.1.0</b></summary>
+<summary><b>v2.0.0</b></summary>
 
-- 9 plugin (cmdinj, eval, ssti, lfi, sqli, deser, ssrf, xxe, xss)
+- 9 plugins (cmdinj, eval, ssti, lfi, sqli, deser, ssrf, xxe, xss)
 - Flexible request: `--method`, `--extra-field`, `--json-body`, `--content-type`
 - WAF-aware (is_blocked, adaptive rate, backoff, UA/proxy rotation)
 - Multi-vector shell (upload/download/revshell/persistence/harvest/pivot)
@@ -294,21 +324,21 @@ Kalau form butuh CSRF token, tambah --extra-field user_token=xxx (extract manual
 - Resume SQLite
 - Interactive mode `--int`
 - `install.sh` auto installer
+- Bug fixes: proxy rotation, `--max-retries` validation, rate limiting/adaptive throttle, `--plugins`, `--ewf`, `--endpoint` for all plugins, method/form/JSON consistency, MySQL SQLi RCE, SSRF OOB false positive, SQLite queue/resume, multi-thread SQLite lock, Retry-After cap, secret redaction in JSON reports, stealth delay, comments in targets file
 
 </details>
 
 ## 🤝 Contributing
 
-PR welcome untuk:
+PRs are welcome for:
 
-- Plugin baru (XSS stored, DOM XSS, SSRF blind, dll)
+- New plugins (stored XSS, DOM XSS, blind SSRF, etc.)
 - WAF bypass (curl_cffi, cloudscraper, Playwright)
-- Bug fix
-- Dokumentasi
+- Bug fixes
+- Documentation
 
-Fork → branch → PR. Pastikan test di lab lokal sebelum submit.
+Fork → branch → PR. Please test against a local lab before submitting.
 
 ## 📄 License
 
 MIT — see [LICENSE](LICENSE) for details.
-

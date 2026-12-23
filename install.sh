@@ -31,7 +31,27 @@ spinner() {
         i=$(( (i + 1) % 10 ))
         sleep 0.08
     done
-    printf "\r"
+    printf "\r\033[K"
+}
+
+# ----------------------------------------------------------------------------
+# Ensure sudo credentials before starting a spinner-wrapped sudo step
+# (so any password prompt is shown cleanly without the spinner overwriting it)
+# ----------------------------------------------------------------------------
+ensure_sudo() {
+    if [ -z "$SUDO" ]; then
+        return 0
+    fi
+    if sudo -n true 2>/dev/null; then
+        return 0
+    fi
+    echo -e "${YELLOW}[*] sudo needs your password — spinner paused.${RESET}"
+    if sudo -v; then
+        echo -e "${GREEN}✓${RESET} sudo authenticated"
+        return 0
+    fi
+    echo -e "${RED}[!] sudo authentication failed.${RESET}"
+    return 1
 }
 
 # ----------------------------------------------------------------------------
@@ -209,8 +229,8 @@ main() {
     TARGET="$INSTALL_DIR/$BIN_NAME"
 
     if [ -n "$SUDO" ]; then
-        if run_step "copy to $TARGET (sudo)" sudo cp rcea.py "$TARGET"; then
-            run_step "chmod +x $TARGET (sudo)" sudo chmod +x "$TARGET"
+        if ensure_sudo && run_step "copy to $TARGET (sudo)" sudo -n cp rcea.py "$TARGET"; then
+            run_step "chmod +x $TARGET (sudo)" sudo -n chmod +x "$TARGET"
         else
             echo -e "${YELLOW}[!] sudo failed — fallback to ~/.local/bin${RESET}"
             INSTALL_DIR="$HOME/.local/bin"
