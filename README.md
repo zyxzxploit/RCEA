@@ -166,7 +166,7 @@ After a finding is confirmed and `RCEA-Shell#` opens:
 | `harvest`                   | Env, bash_history, passwd, ssh |
 | `pivot <port>`              | SSH -R / socat tunnel          |
 
-Full details (in Indonesian): [docs/SHELL_COMMANDS.md](docs/SHELL_COMMANDS.md).
+Full details: [docs/SHELL_COMMANDS.md](docs/SHELL_COMMANDS.md).
 
 ## 🛡️ WAF / Cloudflare
 
@@ -222,7 +222,7 @@ rcea/
 │   ├── endpoints.ewf.txt   # sample endpoint wordlist
 │   └── params.txt          # sample parameter wordlist
 ├── docs/
-│   └── SHELL_COMMANDS.md   # shell command reference (Indonesian)
+│   └── SHELL_COMMANDS.md   # shell command reference (English)
 ├── install.sh              # auto installer
 ├── rcea.py                 # main script
 └── requirements.txt        # dependencies
